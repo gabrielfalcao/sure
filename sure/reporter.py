@@ -205,13 +205,13 @@ class Reporter(object, metaclass=MetaReporter):
            from sure.reporter import Reporter
 
            class ErrorReporter(Reporter):
-               def on_error(self, scenario):
-                   sys.stderr.write('Reporter.on_error reported {}'.format(scenario.name))
+               def on_error(self, scenario, error):
+                   sys.stderr.write('Reporter.on_error reported {}: {}'.format(scenario.name, error))
 
            class error:
                name = 'a simple error'
 
-           ErrorReporter('a <sure.runner.Runner()>').on_error(error)
+           ErrorReporter('a <sure.runner.Runner()>').on_error(scenario, error)
         """
         raise NotImplementedError
 

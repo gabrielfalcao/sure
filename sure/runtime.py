@@ -584,6 +584,9 @@ class ScenarioArrangement(BaseContainer):
         :param name: :class:`str`
         :param location: :class:`~sure.runtime.TestLocation`
         """
+        if 'test_httplib2' in str(container.name) or 'test_httplib2' in str(container.location):
+            # TODO: verify why `@within(two=miliseconds)` doesn't work (httpretty test functional/test_httplib2.py)
+            import ipdb;ipdb.set_trace()
         try:
             return_value = container.unit()
             return ScenarioResult(
@@ -716,7 +719,7 @@ class BaseResult:
         if not isinstance(self.label, str):
             raise NotImplementedError(f"{self.__class__}.label must be a string but is a {type(self.label)} instead")
 
-        return repr(self.label.lower())
+        return ":".join(map(str, filter(bool, [getattr(self, 'location', None), repr(self.label.lower())])))
 
 
 class ScenarioResult(BaseResult):
@@ -802,9 +805,12 @@ class ScenarioResultSet(ScenarioResult):
     failure: Optional[ScenarioResult]
 
     def __init__(self, scenario_results: List[ScenarioResult], context: RuntimeContext):
+        scenario_results = sorted(scenario_results, key=lambda scenario: scenario.is_failure, reverse=True)
+        scenario_results = sorted(scenario_results, key=lambda scenario: scenario.is_error, reverse=True)
         self.scenario_results = scenario_results
         self.failed_scenarios = []
         self.errored_scenarios = []
+
 
         for result in scenario_results:
             if result.is_failure:
@@ -839,6 +845,21 @@ class ScenarioResultSet(ScenarioResult):
         for scenario in self.failed_scenarios:
             if scenario.is_failure:
                 return scenario.failure
+
+    @property
+    def scenario(self) -> Optional[Scenario]:
+        for scenario in self.scenario_results:
+            return scenario
+
+    @property
+    def stack(self) -> Optional[ErrorStack]:
+        for scenario in self.scenario_results:
+            return scenario.stack
+
+    @property
+    def location(self) -> Optional[stypes.TestLocation]:
+        for scenario in self.scenario_results:
+            return scenario.location
 
 
 class FeatureResult(ScenarioResultSet):

@@ -37,18 +37,22 @@ def test_scenario_result_set():
 
     scenario_results = [
         stub(ScenarioResult, __error__=None, __failure__=None),
-        stub(ScenarioResult, __error__=None, __failure__=AssertionError('y')),
-        stub(ScenarioResult, __error__=InterruptedError('x'), __failure__=None),
-        stub(ScenarioResult, __error__=None, __failure__=AssertionError('Y')),
-        stub(ScenarioResult, __error__=InterruptedError('X'), __failure__=None),
+        stub(ScenarioResult, __error__=None, __failure__=AssertionError("y")),
+        stub(ScenarioResult, __error__=InterruptedError("x"), __failure__=None),
+        stub(ScenarioResult, __error__=None, __failure__=AssertionError("Y")),
+        stub(ScenarioResult, __error__=InterruptedError("X"), __failure__=None),
         stub(ScenarioResult, __error__=None, __failure__=None),
     ]
 
-    scenario_result_set = ScenarioResultSet(scenario_results, context=stub(RuntimeContext))
+    scenario_result_set = ScenarioResultSet(
+        scenario_results, context=stub(RuntimeContext)
+    )
 
-    expects(scenario_result_set).to.have.property('failed_scenarios').being.length_of(2)
-    expects(scenario_result_set).to.have.property('errored_scenarios').being.length_of(2)
-    expects(scenario_result_set).to.have.property('scenario_results').being.length_of(6)
+    expects(scenario_result_set).to.have.property("failed_scenarios").being.length_of(2)
+    expects(scenario_result_set).to.have.property("errored_scenarios").being.length_of(
+        2
+    )
+    expects(scenario_result_set).to.have.property("scenario_results").being.length_of(6)
 
 
 def test_scenario_result_set_printable_error():
@@ -56,12 +60,14 @@ def test_scenario_result_set_printable_error():
 
     scenario_results = [
         stub(ScenarioResult, __error__=None, __failure__=None),
-        stub(ScenarioResult, __error__=InterruptedError('x'), __failure__=None),
-        stub(ScenarioResult, __error__=InterruptedError('X'), __failure__=None),
+        stub(ScenarioResult, __error__=InterruptedError("x"), __failure__=None),
+        stub(ScenarioResult, __error__=InterruptedError("X"), __failure__=None),
         stub(ScenarioResult, __error__=None, __failure__=None),
     ]
 
-    scenario_result_set = ScenarioResultSet(scenario_results, context=stub(RuntimeContext))
+    scenario_result_set = ScenarioResultSet(
+        scenario_results, context=stub(RuntimeContext)
+    )
 
     expects(scenario_result_set.printable()).to.equal("InterruptedError: x")
 
@@ -71,14 +77,16 @@ def test_scenario_result_set_printable_failure():
 
     scenario_results = [
         stub(ScenarioResult, __error__=None, __failure__=None),
-        stub(ScenarioResult, __error__=None, __failure__=AssertionError('Y')),
-        stub(ScenarioResult, __error__=InterruptedError('x'), __failure__=None),
-        stub(ScenarioResult, __error__=None, __failure__=AssertionError('y')),
-        stub(ScenarioResult, __error__=InterruptedError('X'), __failure__=None),
+        stub(ScenarioResult, __error__=None, __failure__=AssertionError("Y")),
+        stub(ScenarioResult, __error__=InterruptedError("x"), __failure__=None),
+        stub(ScenarioResult, __error__=None, __failure__=AssertionError("y")),
+        stub(ScenarioResult, __error__=InterruptedError("X"), __failure__=None),
         stub(ScenarioResult, __error__=None, __failure__=None),
     ]
 
-    scenario_result_set = ScenarioResultSet(scenario_results, context=stub(RuntimeContext))
+    scenario_result_set = ScenarioResultSet(
+        scenario_results, context=stub(RuntimeContext)
+    )
 
     expects(scenario_result_set.printable()).to.equal("AssertionError: Y")
 
@@ -90,7 +98,40 @@ def test_scenario_result_set_printable_no_errors_or_failures():
         stub(ScenarioResult, __error__=None, __failure__=None),
     ]
 
-    scenario_result_set = ScenarioResultSet(scenario_results, context=stub(RuntimeContext))
+    scenario_result_set = ScenarioResultSet(
+        scenario_results, context=stub(RuntimeContext)
+    )
 
     expects(scenario_result_set.printable()).to.be.a(str)
     expects(scenario_result_set.printable()).to.be.empty
+
+
+def test_scenario_result_set_sorts_scenario_results_by_error_and_failure_first():
+    "ScenarioResultSet.printable presents reference to first failure occurrence"
+
+    scenario_results = [
+        stub(ScenarioResult, __error__=None, __failure__=None),
+        stub(ScenarioResult, __error__=None, __failure__=AssertionError("Y")),
+        stub(ScenarioResult, __error__=InterruptedError("x"), __failure__=None),
+        stub(ScenarioResult, __error__=None, __failure__=AssertionError("y")),
+        stub(ScenarioResult, __error__=InterruptedError("X"), __failure__=None),
+        stub(ScenarioResult, __error__=None, __failure__=None),
+    ]
+
+    scenario_result_set = ScenarioResultSet(
+        scenario_results, context=stub(RuntimeContext)
+    )
+
+    expects(scenario_result_set.scenario_results).to.equal(
+        [
+            scenario_results[2],
+            scenario_results[4],
+            scenario_results[1],
+            scenario_results[3],
+            scenario_results[0],
+            scenario_results[5],
+        ]
+    )
+    expects(scenario_result_set.scenario).to.equal(
+        scenario_results[2],
+    )

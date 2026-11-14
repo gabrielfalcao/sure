@@ -129,3 +129,7 @@ def entrypoint(
             cov.stop()
             cov.save()
             cov.report()
+
+
+if __name__ == "__main__":
+    entrypoint()

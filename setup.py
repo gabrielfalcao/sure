@@ -29,7 +29,7 @@ from setuptools import setup, find_packages
 # with unicode strings. If there is an urgent reason why
 # to support it after all or if you have a quick fix
 # please open an issue on GitHub.
-EXPL_NOT_SUPPORTED_VERSIONS = ((3, 0), (3, 1), (3, 2), (3, 3), (3, 4))
+EXPL_NOT_SUPPORTED_VERSIONS = ((3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7), (3, 8), (3, 9), (3, 10))
 
 if sys.version_info[0:2] in EXPL_NOT_SUPPORTED_VERSIONS:
     raise SystemExit(

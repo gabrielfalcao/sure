@@ -1,22 +1,10 @@
 MAKEFILE_PATH		:= $(realpath $(firstword $(MAKEFILE_LIST)))
 GIT_ROOT		:= $(shell dirname $(MAKEFILE_PATH))
 VENV_ROOT		:= $(GIT_ROOT)/.venv
-
 PACKAGE_NAME		:= sure
-LIBEXEC_NAME		:= sure
 
-PACKAGE_PATH		:= $(GIT_ROOT)/$(PACKAGE_NAME)
-LIBEXEC_PATH		:= $(VENV_ROOT)/bin/$(LIBEXEC_NAME)
-export VENV		?= $(VENV_ROOT)
-OSNAME			:= $(shell uname)
-ifeq ($(OSNAME), Linux)
-OPEN_COMMAND		:= gnome-open
-else
-OPEN_COMMAND		:= open
-endif
+VENV		?= $(VENV_ROOT)
 export SURE_NO_COLORS	:= true
-export SURE_LOG_FILE	:= $(GIT_ROOT)/sure-$(date +"%Y-%m-%d-%H:%M:%S").log
-export PYTHONPATH	:= $(GIT_ROOT)
 AUTO_STYLE_TARGETS	:= sure/runtime.py sure/runner.py sure/meta.py sure/meta.py sure/reporter.py sure/reporters
 
 
@@ -29,7 +17,7 @@ html-docs: clean-docs
 	@cd ./docs && make html
 
 docs: html-docs
-	$(OPEN_COMMAND) docs/build/html/index.html
+	open docs/build/html/index.html
 
 test:
 	@uv run pytest --cov=sure tests
@@ -77,7 +65,6 @@ autostyle: isort black flake8
 	clean \
 	clean-docs \
 	dependencies \
-	develop \
 	docs \
 	flake8 \
 	html-docs \
